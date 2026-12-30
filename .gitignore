@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-logistics-model/
+.build-tmp/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.env.*
+!.env.example
+*.log
+.data/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.vercel/
