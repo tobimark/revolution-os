@@ -1,0 +1,100 @@
+/* EVOLUTION OS · Global reset, 3D stage and loading states. */
+:root {
+  font-family: var(--ui-font-ui, 'DM Sans', 'Microsoft YaHei', sans-serif);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; }
+img { display: block; max-width: 100%; }
+button { border: 0; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; }
+button, svg, a { -webkit-tap-highlight-color: transparent; }
+::selection { background: var(--ui-accent-soft); }
+
+/* The canvas fills the workspace beneath the UI. */
+.model-viewer { background: #e0ecf8; }
+
+/* The label stem stays locked to each projected roof anchor during orbit. */
+.model-viewer button.model-label {
+  position: relative;
+  transform: translateY(-34px);
+  display: flex;
+  align-items: center;
+  min-height: 29px;
+  gap: 6px;
+  padding: 3px 8px 3px 3px;
+  border: 1px solid #b9cde4;
+  border-radius: 2px;
+  background: #fff;
+  color: #163b65;
+  box-shadow: 0 2px 6px rgba(31, 64, 100, .14);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.model-viewer button.model-label > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 0;
+  background: #1961d7;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.model-viewer button.model-label::before,
+.model-viewer button.model-label::after {
+  position: absolute;
+  content: '';
+  top: 100%;
+  left: 50%;
+  pointer-events: none;
+  transform: translateX(-50%);
+  background: #216eef;
+}
+.model-viewer button.model-label::before { width: 1px; height: 18px; }
+.model-viewer button.model-label::after {
+  margin-top: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid white;
+  box-shadow: 0 0 0 4px rgba(33, 110, 239, .19);
+}
+.model-viewer button.model-label:is(:hover, :focus-visible, .selected) {
+  border-color: #1961d7;
+  background: #edf5ff;
+  box-shadow: 0 0 0 1px #1961d7, 0 2px 8px rgba(25, 97, 215, .14);
+}
+.model-viewer :is(.person-label, .dimension-label) {
+  background: #fff;
+  color: #163b65;
+  border: 1px solid #b9cde4;
+  border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(31, 64, 100, .12);
+}
+@media (max-width: 1239px), (max-height: 655px) {
+  .model-viewer button.model-label { padding: 2px; min-height: 29px; transform: translateY(-24px); }
+  .model-viewer button.model-label > span:first-child { width: 23px; height: 23px; font-size: 12px; }
+  .model-viewer button.model-label > span:last-child { display: none; }
+  .model-viewer button.model-label::before { height: 10px; }
+  .model-viewer button.model-label::after { margin-top: 7px; width: 6px; height: 6px; }
+}
+.scene-failure {
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 32px; text-align: center;
+  background: var(--ui-bg-primary); color: var(--ui-text-secondary);
+}
+.scene-failure h2 { margin: 0; font-size: var(--ui-font-size-title); font-weight: 600; color: var(--ui-text-primary); }
+.scene-failure p { margin: 0; font-size: var(--ui-font-size-body); max-width: 420px; line-height: 1.7; }
+.scene-failure button {
+  min-height: var(--ui-button-height); padding: 0 16px; border-radius: var(--ui-radius-control);
+  background: var(--ui-bg-control); color: var(--ui-text-primary); font-size: var(--ui-font-size-body);
+}
+.scene-failure button:hover { background: var(--ui-bg-control-hover); }

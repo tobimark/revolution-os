@@ -1,0 +1,53 @@
+/* 数据管理 / 库存生成设置对话框内部样式。
+ * 只复用 tokens.css 与 ui-* 基础组件；对话框外壳与滚动由 shell/WorkspacePanel 提供。
+ */
+
+/* ---------- 数据管理 ---------- */
+.data-management { display: flex; flex-direction: column; }
+.data-source-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border-subtle);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-bg-primary);
+}
+.data-source-row > div { min-width: 0; }
+.data-source-row strong { font-size: var(--ui-font-size-body); font-weight: 500; color: var(--ui-text-primary); overflow-wrap: anywhere; }
+.data-source-row p { margin: 2px 0 0; overflow-wrap: anywhere; }
+
+.data-actions { display: flex; flex-direction: column; gap: var(--ui-space-2); }
+.data-action {
+  display: grid;
+  grid-template-columns: minmax(0, 224px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+.data-action > .ui-caption { margin: 0; }
+.data-action > .ui-button { min-width: 0; justify-content: flex-start; white-space: normal; text-align: left; }
+
+.data-history {
+  margin-top: var(--ui-space-4);
+  padding-top: var(--ui-space-3);
+  border-top: 1px solid var(--ui-border-subtle);
+}
+.data-history > summary {
+  cursor: pointer;
+  padding: 2px 0;
+  font-size: var(--ui-font-size-caption);
+  color: var(--ui-text-secondary);
+}
+.data-history[open] > summary { color: var(--ui-text-primary); }
+.data-history > .ui-list > li { padding: var(--ui-space-2) 0; }
+
+/* ---------- 库存生成设置 ---------- */
+.generator-panel { display: flex; flex-direction: column; }
+.generator-form fieldset { padding: 0; border: 0; margin: 0; display: flex; flex-direction: column; gap: var(--ui-space-2); }
+.generator-form .ui-button { margin-top: 2px; }
+
+@media (max-width: 640px) {
+  .data-action { grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-1); }
+  .data-action > .ui-caption { padding-left: 2px; }
+}

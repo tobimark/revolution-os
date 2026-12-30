@@ -1,0 +1,134 @@
+/* ==================================================================
+ * 调度规划三步工作台
+ * 只使用 ui/tokens.css 的设计令牌；外壳与固定底部操作由 WorkspacePanel 提供。
+ * 结构：Stepper → 步骤内容（单滚动区）→ 固定底部操作（上一步 / 下一步 / 执行推荐方案）。
+ * ================================================================== */
+
+/* 面板宽度统一由 shell/workspace.css 的 --ui-panel-width（420px）决定。 */
+
+/* ---------- 阶段上下文条 ---------- */
+.planning-context {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  margin: calc(-1 * var(--ui-space-2)) 0 var(--ui-space-5);
+}
+.planning-context .ui-badge { font-variant-numeric: tabular-nums; }
+.planning-context-hint { margin-left: auto; font-size: 11px; color: var(--ui-text-muted); white-space: nowrap; }
+
+/* ---------- 步骤容器（切换步骤不卸载草稿表单） ---------- */
+.planning-step { display: flex; flex-direction: column; }
+.planning-step[hidden] { display: none !important; }
+
+/* ---------- 需求与约束 ---------- */
+.planning-form { display: flex; flex-direction: column; gap: var(--ui-space-3); }
+.planning-form > .ui-button { margin-top: 2px; }
+.planning-form > .ui-caption { margin: 0; }
+.planning-assumptions {
+  padding: 10px 12px; border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-border-subtle); background: var(--ui-bg-primary);
+}
+.planning-assumptions > summary {
+  cursor: pointer; padding: 0; font-size: var(--ui-font-size-caption);
+  color: var(--ui-text-secondary); list-style-position: inside;
+}
+.planning-assumptions > summary:hover { color: var(--ui-text-primary); }
+.planning-assumptions[open] > summary { color: var(--ui-text-primary); }
+.planning-assumptions > p { margin: 8px 0 0; }
+
+/* ---------- 比较与预览 ---------- */
+.planning-results { display: flex; flex-direction: column; gap: var(--ui-space-4); }
+.planning-verdict {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 12px 14px; border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-accent-line);
+  background: linear-gradient(158deg, var(--ui-accent-soft), transparent 72%), var(--ui-bg-primary);
+}
+.planning-verdict-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.planning-verdict-head > strong { font-size: var(--ui-font-size-body); font-weight: 600; color: var(--ui-text-primary); }
+.planning-verdict-time {
+  margin-left: auto; font-family: var(--ui-font-num); font-size: 20px; font-weight: 500;
+  line-height: 1.1; color: var(--ui-text-primary); font-variant-numeric: tabular-nums;
+}
+.planning-verdict > p { margin: 0; }
+
+.planning-metrics {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2);
+  padding: 10px 12px; border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-border-subtle); background: var(--ui-bg-primary);
+}
+.planning-metrics .ui-stat > strong { font-size: 20px; display: flex; align-items: baseline; flex-wrap: wrap; }
+
+.planning-table {
+  width: 100%; border-collapse: collapse; table-layout: fixed;
+  font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums;
+}
+.planning-table caption {
+  caption-side: top; text-align: left; padding-bottom: 6px;
+  font-size: 11px; color: var(--ui-text-muted);
+}
+.planning-table th, .planning-table td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--ui-border-subtle); }
+.planning-table thead th {
+  font-size: 11px; font-weight: 500; color: var(--ui-text-muted);
+  border-bottom-color: var(--ui-border);
+}
+.planning-table thead th:first-child,
+.planning-table tbody th { text-align: left; font-weight: 400; color: var(--ui-text-muted); }
+.planning-table tbody th { font-size: 11px; }
+.planning-table tbody td { color: var(--ui-text-secondary); }
+.planning-table tbody td:last-child { color: var(--ui-text-primary); font-weight: 500; }
+.planning-table tbody tr:last-child > * { border-bottom: 0; }
+
+.planning-moves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.planning-moves > li {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  padding: 10px 12px; border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-border-subtle); background: var(--ui-bg-primary);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease);
+}
+.planning-moves > li:hover { border-color: var(--ui-border-strong); }
+.planning-move-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.planning-move-head > strong { font-size: 12px; font-weight: 500; color: var(--ui-text-primary); overflow-wrap: anywhere; }
+.planning-move-code {
+  font-family: var(--ui-font-num); font-size: 15px; letter-spacing: 0.02em;
+  color: var(--ui-accent-hover); font-variant-numeric: tabular-nums;
+}
+.planning-move-head > .ui-status { margin-left: auto; }
+.planning-move-route {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  font-size: 11px; color: var(--ui-text-muted); min-width: 0;
+}
+.planning-move-route > span { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.planning-move-route .ui-code { font-size: 10px; }
+.planning-move-metrics {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+  font-size: 11px; color: var(--ui-text-muted); font-variant-numeric: tabular-nums;
+}
+.planning-move-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.planning-move-actions .ui-ghost { color: var(--ui-accent-hover); }
+.planning-move-actions .ui-ghost:hover:not(:disabled) { color: var(--ui-text-primary); background: var(--ui-accent-soft); }
+.planning-move-actions .ui-button { max-width: 100%; }
+.planning-move-actions .ui-button > span { overflow: hidden; text-overflow: ellipsis; }
+.planning-move-head > .ui-caption { margin: 0; }
+
+.planning-result-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.planning-result-actions .ui-button { padding: 0 10px; font-size: 12px; }
+
+/* ---------- 审核与提交 ---------- */
+.planning-review { display: flex; flex-direction: column; }
+.planning-review-hint {
+  margin: 0; padding-top: var(--ui-space-4);
+  border-top: 1px solid var(--ui-border-subtle);
+}
+/* 执行中 / 业务场景占用：仍可比较方案，但不能提交新批次。 */
+.planning-lock {
+  color: var(--ui-warning-text);
+  border-color: var(--ui-warning);
+  background: var(--ui-warning-soft);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 640px) {
+  .planning-context { margin-bottom: var(--ui-space-4); }
+  .planning-context-hint { display: none; }
+  .planning-verdict-time { font-size: 18px; }
+  .planning-result-actions { grid-template-columns: 1fr; }
+}

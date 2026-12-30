@@ -1,0 +1,42 @@
+{
+  "name": "evolution-os",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "dev:ui": "npm run dev",
+    "dev:logistics": "vite --config vite.logistics.config.ts",
+    "build:logistics": "node scripts/build-logistics.mjs --legacy",
+    "test:logistics": "node --import tsx --test logistics-model/rack-scale.test.mjs logistics-model/roller-door.test.mjs logistics-model/reach-truck.test.mjs logistics-model/inventory.test.mjs logistics-model/planning.test.mjs logistics-model/execution.test.mjs logistics-model/business-flow.test.mjs logistics-model/campus-layout.test.mjs logistics-model/demo.test.mjs",
+    "build": "node scripts/build-logistics.mjs",
+    "start": "node scripts/start.mjs",
+    "test": "node --import tsx --test logistics-model/rack-scale.test.mjs logistics-model/roller-door.test.mjs logistics-model/reach-truck.test.mjs logistics-model/inventory.test.mjs logistics-model/planning.test.mjs logistics-model/execution.test.mjs logistics-model/business-flow.test.mjs logistics-model/campus-layout.test.mjs logistics-model/demo.test.mjs",
+    "test:browser": "npm run build && playwright test",
+    "preview": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.2.6",
+    "@fontsource/dm-sans": "^5.2.8",
+    "@react-three/drei": "^10.7.6",
+    "@react-three/fiber": "^9.4.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^22.18.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.180.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.12"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

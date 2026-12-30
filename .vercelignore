@@ -1,0 +1,16 @@
+.artifacts/
+.build-tmp/
+.data/
+.venv/
+.pytest_cache/
+.env*
+*.zip
+*.log
+dist/
+dist-logistics-model/
+reference/
+docs/
+logistics-model/archive/
+logistics-model/verification/
+test-results/
+playwright-report/

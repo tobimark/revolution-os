@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "SAMPLE-SHIFT-INPUT",
+  "warehouseId": "02",
+  "events": [
+    { "id": "ORDER-001", "kind": "task.release", "seconds": 0, "source": "sample-orders", "sequence": 1,
+      "request": { "id": "OUT-001", "handlingUnitId": "HU-0001", "direction": "retrieve", "releaseSeconds": 0, "priority": 0, "dueSeconds": 600 } },
+    { "id": "ORDER-002", "kind": "task.release", "seconds": 30, "source": "sample-orders", "sequence": 2,
+      "request": { "id": "OUT-002", "handlingUnitId": "HU-0002", "direction": "retrieve", "releaseSeconds": 30, "priority": 10, "dueSeconds": 300 } },
+    { "id": "STOP-001", "kind": "equipment.disable", "seconds": 45, "source": "sample-device", "sequence": 1, "resourceId": "FORKLIFT-02-01" },
+    { "id": "RESUME-001", "kind": "equipment.enable", "seconds": 60, "source": "sample-device", "sequence": 2, "resourceId": "FORKLIFT-02-01" }
+  ]
+}

@@ -1,0 +1,9 @@
+{$WAREHOUSE_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy warehouse:8000
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy same-origin
+        -Server
+    }
+}

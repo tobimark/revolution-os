@@ -1,0 +1,103 @@
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+const sample = JSON.parse(readFileSync(new URL('../logistics-model/data/business-scenario.sample.json', import.meta.url), 'utf8'));
+
+test('timed input queues new work, retains stopped cargo, restores paused, and finishes each batch once', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/');
+  await expect(page.locator('canvas[data-camera-moving="false"]')).toBeVisible({ timeout: 45000 });
+  const panel = page.getByLabel('Scenario timeline');
+  await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Simulation', exact: true }).click();
+  await page.getByRole('button', { name: 'Events', exact: true }).click();
+  const scenario = { ...sample, events: sample.events.filter((e: { kind: string }) => e.kind === 'task.release').map((e: { seconds: number; request: object }) => ({ ...e, seconds: e.seconds ? 2 : 0, request: { ...e.request, releaseSeconds: e.seconds ? 2 : 0 } })) };
+  await panel.locator('input[type=file]').setInputFiles({ name: 'timed.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(scenario)) });
+  await expect(panel.locator('[data-request-id="OUT-001"]')).toHaveAttribute('data-status', 'Queued');
+  await expect(panel.locator('[data-request-id="OUT-002"]')).toHaveAttribute('data-status', 'Scheduled');
+  await panel.getByRole('button', { name: 'Run tasks', exact: true }).click();
+  const execution = page.getByLabel('Simulation controls');
+  await execution.getByRole('button', { name: 'Pause simulation', exact: true }).click();
+  await page.getByRole('button', { name: 'Events', exact: true }).click();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('evolution-os.inventory.v1')!));
+  const plan = saved.execution.comparison[saved.execution.variant];
+  const stop = plan.moves[0].pickupSeconds + 1;
+  const events = [
+    { id: 'LIVE-STOP', source: 'manual', sequence: 1, seconds: stop, kind: 'equipment.disable', resourceId: 'FORKLIFT-02-01' },
+    { id: 'LIVE-RESUME', source: 'manual', sequence: 2, seconds: stop + 20, kind: 'equipment.enable', resourceId: 'FORKLIFT-02-01' },
+  ];
+  await panel.getByLabel('Event JSON').fill(JSON.stringify(events));
+  await panel.getByRole('button', { name: 'Add events', exact: true }).click();
+  await panel.getByRole('button', { name: 'Next event', exact: true }).click();
+  await expect(panel.locator('[data-request-id="OUT-002"]')).toHaveAttribute('data-status', 'Queued');
+  await panel.getByRole('button', { name: 'Next event', exact: true }).click();
+  await expect(execution).toHaveAttribute('data-status', 'blocked');
+  const stopped = await page.evaluate(() => JSON.parse(localStorage.getItem('evolution-os.inventory.v1')!));
+  expect(stopped.handlingUnits.filter((u: { transit?: unknown }) => u.transit)).toHaveLength(1);
+  await page.screenshot({ path: 'test-results/business-flow-desktop.png' });
+  await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Inventory', exact: true }).click();
+  const carriedId = plan.moves[0].handlingUnitId;
+  await page.getByLabel('Search by location, pallet or SKU').fill(carriedId);
+  const result = page.getByLabel('Search results').getByRole('button');
+  await expect(result).toHaveCount(1);
+  await expect(result).toContainText('In transit');
+  await result.click();
+  await expect(page.getByLabel('Item details')).toHaveAttribute('data-entity-id', carriedId);
+  await expect(page.getByLabel('Item details')).toContainText('Transit task');
+  await page.reload();
+  await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Simulation', exact: true }).click();
+  await page.getByRole('button', { name: 'Events', exact: true }).click();
+  await expect(execution).toHaveAttribute('data-status', 'paused');
+  await expect(panel.getByLabel('Scenario time', { exact: true })).toHaveText(stop.toFixed(1));
+  await panel.getByRole('button', { name: 'Next event', exact: true }).click();
+  await expect(execution).toHaveAttribute('data-status', 'paused');
+  await execution.getByLabel('Playback speed').selectOption('32');
+  await execution.getByRole('button', { name: 'Resume simulation', exact: true }).click();
+  await expect(execution).toHaveAttribute('data-status', 'completed', { timeout: 30000 });
+  if (!await panel.isVisible()) await page.getByRole('button', { name: 'Events', exact: true }).click();
+  await panel.getByRole('button', { name: 'Pause clock', exact: true }).click();
+  await expect(panel.locator('[data-request-id="OUT-001"]')).toHaveAttribute('data-status', 'Completed');
+  await panel.getByRole('button', { name: 'Run tasks', exact: true }).click();
+  await expect(execution).toHaveAttribute('data-status', 'completed', { timeout: 30000 });
+  if (!await panel.isVisible()) await page.getByRole('button', { name: 'Events', exact: true }).click();
+  await panel.getByRole('button', { name: 'Pause clock', exact: true }).click();
+  await expect(panel.locator('[data-request-id="OUT-002"]')).toHaveAttribute('data-status', 'Completed');
+  const done = await page.evaluate(() => JSON.parse(localStorage.getItem('evolution-os.inventory.v1')!));
+  expect(done.stock).toEqual(stopped.stock);
+  expect(done.handlingUnits.map((u: { id: string }) => u.id)).toEqual(stopped.handlingUnits.map((u: { id: string }) => u.id));
+  expect(done.execution.businessFlow.completedRequestIds).toEqual(['OUT-001', 'OUT-002']);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await panel.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: 'test-results/business-flow-mobile.png' });
+  expect(errors).toEqual([]);
+});
+
+test('demo works with default stock, and idle timeline survives refresh', async ({ page }) => {
+  await page.goto('/');
+  const panel = page.getByLabel('Scenario timeline');
+  await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Simulation', exact: true }).click();
+  await page.getByRole('button', { name: 'Events', exact: true }).click();
+  await panel.getByRole('button', { name: 'Load sample', exact: true }).click();
+  await expect(panel.getByLabel('Task queue').locator('li')).toHaveCount(2);
+  await panel.getByRole('button', { name: 'Next event', exact: true }).click();
+  await expect(panel.getByLabel('Scenario time', { exact: true })).toHaveText('30.0');
+  await page.reload();
+  await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Simulation', exact: true }).click();
+  await page.getByRole('button', { name: 'Events', exact: true }).click();
+  await expect(panel.getByLabel('Scenario time', { exact: true })).toHaveText('30.0');
+  await expect(panel.getByRole('button', { name: 'Play clock', exact: true })).toBeVisible();
+
+  // Pause between regular saves with no active batch to persist the clock for us.
+  const clock = panel.getByLabel('Scenario time', { exact: true });
+  await panel.getByRole('button', { name: 'Play clock', exact: true }).click();
+  await expect(clock).not.toHaveText('30.0');
+  await panel.getByRole('button', { name: 'Pause clock', exact: true }).click();
+  const seconds = await page.evaluate(() => JSON.parse(localStorage.getItem('evolution-os.inventory.v1')!).businessFlow.seconds);
+  expect(seconds).toBeGreaterThan(30);
+  await expect(clock).toHaveText(seconds.toFixed(1));
+  await page.reload();
+  await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: 'Simulation', exact: true }).click();
+  await page.getByRole('button', { name: 'Events', exact: true }).click();
+  await expect(clock).toHaveText(seconds.toFixed(1));
+  await expect(panel.getByRole('button', { name: 'Play clock', exact: true })).toBeVisible();
+});

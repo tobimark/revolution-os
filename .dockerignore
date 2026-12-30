@@ -1,0 +1,16 @@
+node_modules
+dist
+.venv
+.data
+.env
+.git
+reference
+warehouse_zero_m1
+*.zip
+test-results
+playwright-report
+docs/screenshots
+
+dist-logistics-model
+.build-tmp
+logistics-model/archive

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "layoutId": "logistics-racks-2500x1200-v1",
+  "source": { "name": "仓储业务样例 01（非现场数据）", "kind": "sample", "updatedAt": "2026-10-27T09:00:00+08:00" },
+  "products": [
+    { "id": "SKU-001", "name": "包装纸杯", "unit": "件", "unitsPerCase": 24 },
+    { "id": "SKU-002", "name": "清洁用品", "unit": "件", "unitsPerCase": 12 },
+    { "id": "SKU-003", "name": "办公耗材", "unit": "盒", "unitsPerCase": 8 }
+  ],
+  "handlingUnits": [
+    { "id": "HU-0001", "kind": "pallet", "locationId": "LOC-02-04B-F08-L5-P1", "size": { "width": 1, "depth": 1.2, "height": 0.15 }, "loadHeight": 1.25 },
+    { "id": "HU-0002", "kind": "pallet", "locationId": "LOC-02-04B-F08-L4-P2", "size": { "width": 1, "depth": 1.2, "height": 0.15 }, "loadHeight": 1.25 },
+    { "id": "HU-0003", "kind": "pallet", "locationId": "LOC-02-04B-F08-L3-P1", "size": { "width": 1, "depth": 1.2, "height": 0.15 }, "loadHeight": 1.25 },
+    { "id": "HU-0004", "kind": "pallet", "locationId": "LOC-02-04B-F08-L2-P2", "size": { "width": 1, "depth": 1.2, "height": 0.15 }, "loadHeight": 1.25 },
+    { "id": "HU-0005", "kind": "pallet", "locationId": "LOC-02-04B-F08-L1-P1", "size": { "width": 1, "depth": 1.2, "height": 0.15 }, "loadHeight": 1.25 },
+    { "id": "HU-0006", "kind": "pallet", "locationId": "LOC-02-04B-F07-L5-P2", "size": { "width": 1, "depth": 1.2, "height": 0.15 }, "loadHeight": 1.25 },
+    { "id": "HU-0007", "kind": "pallet", "locationId": "LOC-02-04B-F07-L3-P1", "size": { "width": 1, "depth": 1.2, "height": 0.15 }, "loadHeight": 1.25 },
+    { "id": "HU-0008", "kind": "pallet", "locationId": "LOC-02-04B-F07-L1-P2", "size": { "width": 1, "depth": 1.2, "height": 0.15 }, "loadHeight": 1.25 },
+    { "id": "HU-0009", "kind": "pallet", "locationId": "LOC-02-04B-F06-L4-P1", "size": { "width": 1, "depth": 1.2, "height": 0.15 }, "loadHeight": 1.25 },
+    { "id": "HU-0010", "kind": "pallet", "locationId": "LOC-02-04B-F06-L2-P2", "size": { "width": 1, "depth": 1.2, "height": 0.15 }, "loadHeight": 1.25 },
+    { "id": "HU-0011", "kind": "pallet", "locationId": "LOC-01-04B-F08-L2-P1", "size": { "width": 1, "depth": 1.2, "height": 0.15 }, "loadHeight": 1.25 },
+    { "id": "HU-0012", "kind": "pallet", "locationId": "LOC-03-04B-F08-L3-P1", "size": { "width": 1, "depth": 1.2, "height": 0.15 }, "loadHeight": 1.25 }
+  ],
+  "stock": [
+    { "id": "INV-001", "handlingUnitId": "HU-0001", "productId": "SKU-001", "owner": "样例货主 A", "lot": "LOT-20261020", "quantity": 480, "unit": "件", "status": "available", "updatedAt": "2026-10-27T09:00:00+08:00" },
+    { "id": "INV-002", "handlingUnitId": "HU-0002", "productId": "SKU-002", "owner": "样例货主 A", "lot": "LOT-20261021", "quantity": 240, "unit": "件", "status": "available", "updatedAt": "2026-10-27T09:00:00+08:00" },
+    { "id": "INV-003", "handlingUnitId": "HU-0003", "productId": "SKU-003", "owner": "样例货主 B", "lot": "LOT-20261022", "quantity": 160, "unit": "盒", "status": "quarantine", "updatedAt": "2026-10-27T09:00:00+08:00" },
+    { "id": "INV-004", "handlingUnitId": "HU-0004", "productId": "SKU-001", "owner": "样例货主 A", "lot": "LOT-20261020", "quantity": 360, "unit": "件", "status": "available", "updatedAt": "2026-10-27T09:00:00+08:00" },
+    { "id": "INV-005", "handlingUnitId": "HU-0005", "productId": "SKU-002", "owner": "样例货主 A", "lot": "LOT-20261021", "quantity": 120, "unit": "件", "status": "available", "updatedAt": "2026-10-27T09:00:00+08:00" },
+    { "id": "INV-006", "handlingUnitId": "HU-0006", "productId": "SKU-003", "owner": "样例货主 B", "lot": "LOT-20261022", "quantity": 80, "unit": "盒", "status": "available", "updatedAt": "2026-10-27T09:00:00+08:00" },
+    { "id": "INV-007", "handlingUnitId": "HU-0007", "productId": "SKU-001", "owner": "样例货主 A", "lot": "LOT-20261023", "quantity": 240, "unit": "件", "status": "available", "updatedAt": "2026-10-27T09:00:00+08:00" },
+    { "id": "INV-008", "handlingUnitId": "HU-0007", "productId": "SKU-002", "owner": "样例货主 A", "lot": "LOT-20261021", "quantity": 48, "unit": "件", "status": "available", "updatedAt": "2026-10-27T09:00:00+08:00" },
+    { "id": "INV-009", "handlingUnitId": "HU-0008", "productId": "SKU-002", "owner": "样例货主 A", "lot": "LOT-20261024", "quantity": 96, "unit": "件", "status": "available", "updatedAt": "2026-10-27T09:00:00+08:00" },
+    { "id": "INV-010", "handlingUnitId": "HU-0009", "productId": "SKU-003", "owner": "样例货主 B", "lot": "LOT-20261025", "quantity": 64, "unit": "盒", "status": "available", "updatedAt": "2026-10-27T09:00:00+08:00" },
+    { "id": "INV-011", "handlingUnitId": "HU-0011", "productId": "SKU-001", "owner": "样例货主 A", "lot": "LOT-20261020", "quantity": 288, "unit": "件", "status": "available", "updatedAt": "2026-10-27T09:00:00+08:00" },
+    { "id": "INV-012", "handlingUnitId": "HU-0012", "productId": "SKU-002", "owner": "样例货主 A", "lot": "LOT-20261021", "quantity": 144, "unit": "件", "status": "available", "updatedAt": "2026-10-27T09:00:00+08:00" }
+  ],
+  "changes": []
+}

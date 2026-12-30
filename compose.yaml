@@ -1,0 +1,27 @@
+services:
+  warehouse:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+    restart: unless-stopped
+  https:
+    image: caddy:2-alpine
+    profiles: [https]
+    environment:
+      WAREHOUSE_DOMAIN: ${WAREHOUSE_DOMAIN:-warehouse.example.com}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - warehouse
+    restart: unless-stopped
+volumes:
+  caddy-data:
+  caddy-config:

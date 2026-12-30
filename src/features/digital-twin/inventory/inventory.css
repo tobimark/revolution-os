@@ -1,0 +1,303 @@
+/* 库存查询 / 对象详情 / 仓库详情面板样式。
+ * 约定：只使用 tokens.css 的设计令牌与 ui-* 基础组件类；
+ * 面板外壳由 shell/WorkspacePanel 提供，本文件只描述面板内部内容。
+ */
+
+/* ---------- 库存摘要 ---------- */
+.inventory-view .ui-section-head > h3 { flex-shrink: 0; white-space: nowrap; }
+.inventory-view .ui-section-head > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
+.inventory-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+}
+.inventory-meter {
+  height: 6px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-bg-control);
+  overflow: hidden;
+}
+.inventory-meter > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ui-accent-primary);
+  transition: width var(--ui-duration) var(--ui-ease);
+}
+
+/* ---------- 筛选与搜索 ---------- */
+.inventory-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+}
+.inventory-field-wide { grid-column: 1 / -1; }
+.inventory-search { position: relative; display: flex; align-items: center; }
+.inventory-search > svg {
+  position: absolute;
+  left: 12px;
+  color: var(--ui-text-muted);
+  pointer-events: none;
+}
+.inventory-search > .ui-input { padding-left: 36px; padding-right: 40px; }
+.inventory-search-clear { position: absolute; right: 4px; }
+
+.inventory-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-border-subtle);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-bg-primary);
+}
+.inventory-results-meta {
+  margin: 2px 6px 4px;
+  font-size: var(--ui-font-size-caption);
+  color: var(--ui-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.inventory-results-list { display: flex; flex-direction: column; gap: 2px; }
+.inventory-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--ui-radius-control);
+  color: var(--ui-text-primary);
+  text-align: left;
+  transition: background var(--ui-duration-fast) var(--ui-ease), color var(--ui-duration-fast) var(--ui-ease);
+}
+.inventory-result:hover { background: var(--ui-bg-control); }
+.inventory-result-main { display: flex; align-items: baseline; gap: var(--ui-space-2); min-width: 0; }
+.inventory-result-main.is-transit { flex-wrap: wrap; align-items: center; row-gap: var(--ui-space-1); }
+.inventory-result-main.is-transit .inventory-result-code { overflow-wrap: anywhere; }
+.inventory-result-main.is-transit .inventory-result-hint { flex-basis: 100%; white-space: normal; overflow-wrap: anywhere; }
+.inventory-result-code {
+  font-family: var(--ui-font-num);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--ui-text-primary);
+}
+.inventory-result-hint {
+  font-size: var(--ui-font-size-caption);
+  color: var(--ui-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inventory-result > svg { flex-shrink: 0; color: var(--ui-text-muted); }
+
+/* ---------- 货位查询 ---------- */
+.inventory-area-bar {
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--ui-border-subtle);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-bg-primary);
+}
+.inventory-area-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.inventory-area-id > strong { font-size: 13px; font-weight: 500; color: var(--ui-text-primary); }
+.inventory-area-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.inventory-grid-scroll { overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
+.location-grid { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.location-grid-row { display: grid; gap: 4px; align-items: center; }
+.location-bay { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; min-width: 0; }
+.location-grid-level {
+  padding-right: 2px;
+  font-family: var(--ui-font-num);
+  font-size: 11px;
+  color: var(--ui-text-secondary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.location-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-bg-control);
+  color: var(--ui-text-secondary);
+  font-family: var(--ui-font-num);
+  font-size: 11px;
+  line-height: 1;
+  transition: background var(--ui-duration-fast) var(--ui-ease), border-color var(--ui-duration-fast) var(--ui-ease),
+    box-shadow var(--ui-duration-fast) var(--ui-ease), color var(--ui-duration-fast) var(--ui-ease);
+}
+.location-cell:hover {
+  background: var(--ui-bg-control-hover);
+  border-color: var(--ui-border-strong);
+  color: var(--ui-text-primary);
+}
+.location-cell.is-occupied { background: var(--ui-accent-fill); border-color: var(--ui-accent-fill); color: var(--ui-bg-panel); }
+.location-cell.is-occupied:hover { background: var(--ui-accent-fill-hover); border-color: var(--ui-accent-fill-hover); }
+.location-cell.is-quarantine { background: var(--ui-warning-fill); border-color: var(--ui-warning-fill); color: var(--ui-bg-panel); }
+.location-cell.is-quarantine:hover { border-color: var(--ui-warning-text); }
+.location-cell[aria-pressed='true'] {
+  background: var(--ui-accent-soft);
+  border-color: var(--ui-accent-hover);
+  color: var(--ui-text-primary);
+  box-shadow: 0 0 0 2px var(--ui-bg-panel), 0 0 0 3px var(--ui-accent-hover);
+  z-index: 1;
+}
+.location-cell.is-occupied[aria-pressed='true'],
+.location-cell.is-quarantine[aria-pressed='true'] {
+  background: var(--ui-accent-fill);
+  border-color: var(--ui-accent-hover);
+  color: var(--ui-bg-panel);
+}
+
+.inventory-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: var(--ui-font-size-caption);
+  color: var(--ui-text-secondary);
+}
+.inventory-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.inventory-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-border);
+  background: var(--ui-bg-control);
+}
+.inventory-legend i.is-occupied { background: var(--ui-accent-fill); border-color: var(--ui-accent-fill); }
+.inventory-legend i.is-quarantine { background: var(--ui-warning-fill); border-color: var(--ui-warning-fill); }
+.inventory-legend i.is-selected {
+  background: var(--ui-bg-panel);
+  border-color: var(--ui-accent-hover);
+  box-shadow: 0 0 0 1px var(--ui-accent-hover);
+}
+.inventory-legend > small {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--ui-text-muted);
+}
+
+/* ---------- 对象详情 ---------- */
+.object-detail { display: flex; flex-direction: column; }
+.object-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding-bottom: var(--ui-space-4);
+}
+.object-heading { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.object-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--ui-text-secondary);
+}
+.object-heading > strong {
+  font-size: var(--ui-font-size-heading);
+  font-weight: 600;
+  color: var(--ui-text-primary);
+  overflow-wrap: anywhere;
+}
+.object-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.object-provenance {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  padding-top: var(--ui-space-4);
+  border-top: 1px solid var(--ui-border-subtle);
+  font-size: var(--ui-font-size-caption);
+  line-height: 1.6;
+  color: var(--ui-text-secondary);
+  overflow-wrap: anywhere;
+}
+.object-provenance > svg { flex-shrink: 0; margin-top: 2px; }
+
+.stock-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-bg-primary);
+}
+.stock-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ui-space-3); }
+.stock-card-head > div { min-width: 0; overflow-wrap: anywhere; }
+.stock-card-head strong { font-size: var(--ui-font-size-body); font-weight: 500; color: var(--ui-text-primary); }
+.stock-card-head p { margin: 2px 0 0; }
+.stock-card > p { margin: 0; }
+
+.quantity-editor { display: flex; align-items: flex-end; gap: var(--ui-space-2); }
+.quantity-field { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.quantity-input { position: relative; display: flex; align-items: center; }
+.quantity-input > .ui-input { padding-right: 44px; font-variant-numeric: tabular-nums; }
+.quantity-unit {
+  position: absolute;
+  right: 12px;
+  font-size: 12px;
+  color: var(--ui-text-secondary);
+  pointer-events: none;
+}
+.quantity-editor > .ui-button { flex-shrink: 0; }
+
+.inventory-move fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ui-space-3); }
+.inventory-move .ui-button { margin-top: 2px; }
+.inventory-move > .ui-caption { display: flex; align-items: center; gap: 6px; margin: var(--ui-space-3) 0 0; }
+
+/* ---------- 仓库详情 ---------- */
+.warehouse-summary { display: flex; flex-direction: column; gap: var(--ui-space-5); }
+.warehouse-head { display: flex; align-items: center; gap: var(--ui-space-3); }
+.warehouse-number {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-bg-control);
+  border: 1px solid var(--ui-border-subtle);
+  color: var(--ui-text-primary);
+  font-family: var(--ui-font-num);
+  font-size: 22px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.warehouse-heading { flex: 1; min-width: 0; }
+.warehouse-heading > strong { display: block; font-size: var(--ui-font-size-heading); font-weight: 600; }
+.warehouse-heading > p { margin: 2px 0 0; }
+
+/* ---------- 面板底部固定操作 ---------- */
+.inventory-footer-caption {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 640px) {
+  .location-cell { height: 22px; font-size: 10px; border-radius: var(--ui-radius-control); }
+  .location-grid { gap: 3px; }
+  .location-grid-row { gap: 3px; }
+  .location-bay { gap: 2px; }
+  .location-grid-level { font-size: 10px; }
+  .inventory-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-2); }
+  .inventory-filters .ui-select { font-size: 13px; }
+  .quantity-editor { flex-wrap: wrap; }
+  .quantity-editor > .ui-button { width: 100%; }
+}

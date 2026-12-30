@@ -1,0 +1,93 @@
+import { test, expect } from '@playwright/test';
+
+test('four modes preserve scene context; anchored menu, modal focus and overlay replacement work on desktop and mobile', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/');
+  const canvas = page.locator('canvas');
+  await expect(canvas).toHaveAttribute('data-camera-moving', 'false', { timeout: 45000 });
+  const instance = await canvas.elementHandle(), bounds = await canvas.boundingBox();
+  const nav = page.getByRole('navigation', { name: 'Workspace' });
+  await expect(nav.getByRole('button')).toHaveCount(5);
+  await page.getByLabel('Scene warehouse').selectOption('01');
+  await expect(canvas).toHaveAttribute('data-camera-moving', 'false');
+  for (const mode of ['Inventory', 'Planning', 'Simulation', 'Overview']) {
+    await nav.getByRole('button', { name: mode, exact: true }).click();
+    await expect(page.getByLabel('Scene warehouse')).toHaveValue('01');
+    await expect(canvas).toHaveAttribute('data-camera-moving', 'false');
+    await expect(page.getByRole('dialog')).toHaveCount(mode === 'Inventory' || mode === 'Planning' ? 1 : 0);
+    await expect(page.getByLabel('Simulation controls')).toHaveCount(mode === 'Simulation' ? 1 : 0);
+    expect(await page.locator('body').innerText()).not.toMatch(/\p{Script=Han}/u);
+    expect(await canvas.boundingBox()).toEqual(bounds);
+  }
+  await page.getByRole('button', { name: 'Enter immersive mode' }).click();
+  await expect(nav).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(nav).toBeVisible();
+  await page.getByRole('button', { name: 'Warehouse details', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Warehouse details', exact: true })).toContainText('Warehouse 01');
+  await page.getByRole('button', { name: 'Browse inventory', exact: true }).click();
+  await expect(page.getByLabel('Inventory warehouse')).toHaveValue('01');
+  await nav.getByRole('button', { name: 'Overview', exact: true }).click();
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+    const trigger = page.getByRole('button', { name: 'Scene layers', exact: true });
+    await trigger.click();
+    const menu = page.getByRole('dialog', { name: 'Scene layers', exact: true });
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const box = (await menu.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual(width === 390 ? 844 : 1000);
+    await page.screenshot({ animations: 'disabled', path: `docs/workspace-verification/workspace-layers-${width}.png` });
+    await page.keyboard.press('Escape'); await expect(trigger).toBeFocused();
+    await trigger.click(); await nav.getByRole('button', { name: 'Inventory', exact: true }).click();
+    await expect(menu).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Data manager', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    const dialog = page.getByRole('dialog', { name: 'Data manager', exact: true });
+    await expect(dialog).toHaveAttribute('aria-modal', 'true');
+    await page.keyboard.press('Shift+Tab');
+    expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Data manager', exact: true })).toBeFocused();
+    await nav.getByRole('button', { name: 'Overview', exact: true }).click();
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.getByRole('button', { name: 'Reference photo', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await expect(page.locator('.workspace-reference')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(await instance!.evaluate(el => el.isConnected)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('plan submission and rollback require confirmation, cancellation keeps business state and drawer intact', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('canvas')).toHaveAttribute('data-camera-moving', 'false', { timeout: 45000 });
+  const nav = page.getByRole('navigation', { name: 'Workspace' });
+  await nav.getByRole('button', { name: 'Planning', exact: true }).click();
+  const before = await page.evaluate(() => localStorage.getItem('evolution-os.inventory.v1'));
+  await page.getByLabel('Task count').fill('1');
+  await page.getByLabel('Task type').selectOption('retrieve');
+  await page.getByRole('button', { name: 'Compare plans', exact: true }).click();
+  expect(await page.evaluate(() => localStorage.getItem('evolution-os.inventory.v1'))).toBe(before);
+  await page.getByRole('button', { name: 'Run recommended plan', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Planning', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('evolution-os.inventory.v1'))).toBe(before);
+  await page.getByRole('button', { name: 'Run recommended plan', exact: true }).click();
+  await page.getByRole('button', { name: 'Start simulation', exact: true }).click();
+  await page.getByRole('button', { name: 'Pause simulation', exact: true }).click();
+  await page.getByRole('button', { name: 'Run history', exact: true }).click();
+  await page.getByRole('button', { name: 'Roll back run', exact: true }).click();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Run history', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Simulation controls')).toHaveAttribute('data-status', 'paused');
+  await page.getByRole('button', { name: 'Roll back run', exact: true }).click();
+  await page.getByRole('button', { name: 'Roll back', exact: true }).click();
+  await expect(page.getByLabel('Simulation controls')).toHaveAttribute('data-status', 'rolledBack');
+  await page.reload();
+  await nav.getByRole('button', { name: 'Simulation', exact: true }).click();
+  await expect(page.getByLabel('Simulation controls')).toHaveAttribute('data-status', 'rolledBack');
+});
